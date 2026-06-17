@@ -1,98 +1,243 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, {
+  useMemo,
+  useState,
+} from "react";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import {
+  View,
+  Text,
+  FlatList,
+  StyleSheet,
+  ScrollView,
+} from "react-native";
+
+import { LinearGradient } from "expo-linear-gradient";
+
+import { router } from "expo-router";
+
+import { universities } from "./data";
+
+import UniversityCard from "../../components/ui/UniversityCard";
+import SearchBar from "../../components/ui/SearchBar";
+import CountryChip from "../../components/ui/CountryChip";
+import FeaturedCard from "../../components/ui/FeaturedCard";
+
+const countries = [
+  "All",
+  "USA",
+  "Canada",
+  "UK",
+  "Australia",
+  "Germany",
+  "Singapore",
+];
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const [search, setSearch] =
+    useState("");
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const [country, setCountry] =
+    useState("All");
+
+  const filtered =
+    useMemo(() => {
+      return universities.filter(
+        (item) => {
+          const searchMatch =
+            item.university
+              .toLowerCase()
+              .includes(
+                search.toLowerCase()
+              ) ||
+            item.country
+              .toLowerCase()
+              .includes(
+                search.toLowerCase()
+              );
+
+          const countryMatch =
+            country === "All"
+              ? true
+              : item.country ===
+                country;
+
+          return (
+            searchMatch &&
+            countryMatch
+          );
+        }
+      );
+    }, [search, country]);
+
+  const featured =
+    universities.filter(
+      (item) => item.featured
+    );
+
+  return (
+    <FlatList
+      data={filtered}
+      keyExtractor={(item) => item.id}
+      showsVerticalScrollIndicator={
+        false
+      }
+      contentContainerStyle={{
+        paddingBottom: 50,
+      }}
+      ListHeaderComponent={
+        <>
+          <LinearGradient
+            colors={[
+              "#4338CA",
+              "#7C3AED",
+            ]}
+            style={styles.header}
+          >
+            <Text
+              style={styles.heading}
+            >
+              🎓 Study Bridge
+            </Text>
+
+            <Text
+              style={styles.subHeading}
+            >
+              Find Your Dream
+              University
+            </Text>
+          </LinearGradient>
+
+          <SearchBar
+            value={search}
+            onChangeText={
+              setSearch
+            }
+          />
+
+          <View
+            style={
+              styles.sectionContainer
+            }
+          >
+            <Text
+              style={
+                styles.sectionTitle
+              }
+            >
+              Featured
+              Universities
+            </Text>
+
+            <FlatList
+              horizontal
+              data={featured}
+              keyExtractor={(
+                item
+              ) => item.id}
+              showsHorizontalScrollIndicator={
+                false
+              }
+              renderItem={({
+                item,
+              }) => (
+                <FeaturedCard
+                  item={item}
+                />
+              )}
+            />
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={
+              false
+            }
+            contentContainerStyle={{
+              paddingHorizontal: 15,
+            }}
+          >
+            {countries.map(
+              (item) => (
+                <CountryChip
+                  key={item}
+                  label={item}
+                  selected={
+                    country ===
+                    item
+                  }
+                  onPress={() =>
+                    setCountry(
+                      item
+                    )
+                  }
+                />
+              )
+            )}
+          </ScrollView>
+
+          <Text
+            style={
+              styles.listTitle
+            }
+          >
+            Top Universities
+          </Text>
+        </>
+      }
+      renderItem={({ item }) => (
+        <UniversityCard
+          item={item}
+          onPress={() =>
+            router.push({
+              pathname:
+                "/details",
+              params: {id: item.id},
+            })
+          }
+        />
+      )}
+    />
   );
 }
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
+const styles =
+  StyleSheet.create({
+    header: {
+      paddingTop: 70,
+      paddingBottom: 40,
+      paddingHorizontal: 20,
+      borderBottomLeftRadius: 30,
+      borderBottomRightRadius: 30,
+    },
+
+    heading: {
+      color: "#fff",
+      fontSize: 34,
+      fontWeight: "700",
+    },
+
+    subHeading: {
+      color: "#E5E7EB",
+      marginTop: 10,
+      fontSize: 16,
+    },
+
+    sectionContainer: {
+      marginTop: 25,
+      marginBottom: 20,
+      paddingLeft: 15,
+    },
+
+    sectionTitle: {
+      fontSize: 22,
+      fontWeight: "700",
+      marginBottom: 15,
+    },
+
+    listTitle: {
+      fontSize: 22,
+      fontWeight: "700",
+      marginHorizontal: 15,
+      marginVertical: 20,
+    },
+  });

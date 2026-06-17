@@ -1,35 +1,53 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import { Stack } from "expo-router";
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
+export default function RootLayout() {
   return (
-    <Tabs
+    <Stack
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
+        headerStyle: {
+          backgroundColor: "#4F46E5",
+        },
+        headerTintColor: "#fff",
+        headerTitleStyle: {
+          fontWeight: "700",
+        },
+        animation: "slide_from_right",
+      }}
+    >
+      <Stack.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          headerShown: false,
         }}
       />
-      <Tabs.Screen
-        name="explore"
+
+      <Stack.Screen
+        name="details"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: "University Details",
         }}
       />
-    </Tabs>
+
+      <Stack.Screen
+        name="favorites"
+        options={{
+          title: "Favorites",
+        }}
+      />
+
+      <Stack.Screen
+        name="scholarships"
+        options={{
+          title: "Scholarships",
+        }}
+      />
+
+      <Stack.Screen
+        name="profile"
+        options={{
+          title: "Profile",
+        }}
+      />
+    </Stack>
   );
 }
